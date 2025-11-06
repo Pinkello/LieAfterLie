@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lie-after-lie-app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+      - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
+    networks:
+      - lie-network
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - redis
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - DB_CONNECTION=mysql
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_DATABASE=lie_after_lie
+      - DB_USERNAME=lie_user
+      - DB_PASSWORD=lie_password
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+
+  db:
+    image: mysql:8.0
+    container_name: lie-after-lie-db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: lie_after_lie
+      MYSQL_USER: lie_user
+      MYSQL_PASSWORD: lie_password
+      MYSQL_ROOT_PASSWORD: root_password
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./docker/mysql/my.cnf:/etc/mysql/conf.d/my.cnf
+    networks:
+      - lie-network
+    ports:
+      - "3306:3306"
+
+  redis:
+    image: redis:7-alpine
+    container_name: lie-after-lie-redis
+    restart: unless-stopped
+    networks:
+      - lie-network
+    ports:
+      - "6379:6379"
+
+  node:
+    image: node:20-alpine
+    container_name: lie-after-lie-node
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+    networks:
+      - lie-network
+    ports:
+      - "5173:5173"
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+
+networks:
+  lie-network:
+    driver: bridge
+
+volumes:
+  db_data:
+    driver: local
