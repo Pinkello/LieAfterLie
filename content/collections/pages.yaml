@@ -1,0 +1,7 @@
+title: Pages
+template: page
+layout: layout
+revisions: false
+route: '/{slug}'
+date: false
+sort_dir: asc

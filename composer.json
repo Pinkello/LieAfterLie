@@ -10,7 +10,8 @@
         "laravel/framework": "^12.0",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^2.10.1",
-        "statamic/cms": "^5.68"
+        "statamic/cms": "^5.68",
+        "statamic/eloquent-driver": "^4.35"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
@@ -34,6 +35,9 @@
         }
     },
     "scripts": {
+        "pre-update-cmd": [
+            "Statamic\\Console\\Composer\\Scripts::preUpdateCmd"
+        ],
         "setup": [
             "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
